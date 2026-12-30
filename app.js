@@ -62,6 +62,8 @@ async function start() {
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyPrefs);
   addEventListener('hashchange', () => { document.getElementById('overlays').replaceChildren(); document.body.classList.remove('locked'); render(); });
   await render();
+  // Refresh alerts when the app comes back to the foreground (never while a form is open).
+  addEventListener('visibilitychange', () => { if (!document.hidden && !document.getElementById('overlays').children.length && ['', '#home'].includes(location.hash)) render(); });
   navigator.storage?.persist?.().catch(() => {});
   if ('serviceWorker' in navigator && isSecureContext) {
     const had = !!navigator.serviceWorker.controller;

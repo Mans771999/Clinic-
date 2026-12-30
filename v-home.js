@@ -4,6 +4,7 @@ import {h, card, head, stat, item, list, badge, empty, btn} from './ui.js';
 import {bars, donut} from './charts.js';
 import {apptItem, apptForm} from './v-appts.js';
 import {backupDue} from './backup.js';
+import {financeAlerts} from './alerts.js';
 
 export default async function home() {
   const [patients, appts, treatments, txs, fus, items, bal] = await Promise.all([
@@ -24,6 +25,7 @@ export default async function home() {
 
   return {title: settings.clinic || L('عيادة الأسنان','Dental Clinic'), body: h('div',
     h('p.muted', fd(t, {weekday:'long', day:'numeric', month:'long', year:'numeric'})),
+    financeAlerts(txs).map(a => alert(a.tone, a.ico, a.text, a.href)),
     backupDue(patients.length + txs.length) ? alert('orange', '💾', L('حان وقت عمل نسخة احتياطية. اضغط هنا.','Time to back up your data. Tap here.'), '#backup') : null,
     overdue.length ? alert('rose', '⏰', L(`${overdue.length} متابعة متأخرة`, `${overdue.length} overdue follow-up(s)`), '#followups') : null,
     low.length ? alert('orange', '📦', L(`خامات ناقصة: ${low.map(i => i.name).join('، ')}`, `Low stock: ${low.map(i => i.name).join(', ')}`), '#inventory') : null,
